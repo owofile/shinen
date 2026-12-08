@@ -222,6 +222,14 @@ fn take(device: &ID3D12Device, kind: Kind, len: u64) -> Option<(ID3D12Heap, usiz
     Some((heap, number, 0))
 }
 
+/// How many empty heaps of a kind are kept (`LARP_HEAP_SPARES`, 1 as it
+/// was): each kept one is a 128 MiB creation the next growth does not wait
+/// for, and 128 MiB held while nothing lies in it.
+fn spares() -> u64 {
+    static N: std::sync::OnceLock<u64> = std::sync::OnceLock::new();
+    *N.get_or_init(|| std::env::var("LARP_HEAP_SPARES").ok().and_then(|v| v.trim().parse().ok()).unwrap_or(1).clamp(1, 16))
+}
+
 /// Gives a placed buffer's piece back ([`put_back`]), counted.
 fn give(kind: usize, heap: usize, at: u64, len: u64) {
     put_back(kind, heap, at, len);
@@ -249,7 +257,7 @@ fn put_back(kind: usize, heap: usize, mut at: u64, mut len: u64) {
             len += n;
         }
         h.free.insert(at, len);
-        let other_empty = || pool.heaps.iter().enumerate().any(|(i, h)| i != heap && h.as_ref().is_some_and(Heap::empty));
+        let other_empty = || pool.heaps.iter().enumerate().filter(|(i, h)| *i != heap && h.as_ref().is_some_and(Heap::empty)).count() as u64 >= spares();
         if pool.heaps[heap].as_ref().is_some_and(Heap::empty) && other_empty() {
             pool.heaps[heap].take()
         } else {

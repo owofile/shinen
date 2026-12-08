@@ -118,6 +118,15 @@ impl Opt {
     fn display_text(&self, pick: Pick) -> String {
         match pick {
             Some(i) => display_choice(self.def.target, self.def.choices[i].text),
+            // Frame generation straight to XeFG (the default on a native
+            // Windows AMD host with its libraries): show the running
+            // generator, not "default (DLSS or FSR)".
+            None
+                if self.def.target == Target::FrameGenerator
+                    && larp_gpu::dlssfg::xefg_requested() =>
+            {
+                display_choice(self.def.target, "xefg")
+            }
             None if let Some(ours) = self.def.target.layer_default() => {
                 let default_word = larp_core::i18n::text("menu.value.default");
                 let ours_label = match self.def.target {

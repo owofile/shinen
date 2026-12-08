@@ -242,6 +242,19 @@ pub(crate) fn ready() -> bool {
     READY.load(Ordering::Acquire)
 }
 
+/// Whether the XeFG libraries (`libxess_fg.dll`, `libxell.dll`) could be
+/// loaded. Unlike [`ready`] (set only when the presenter is made), this is
+/// usable before the swap chain exists, to pick XeFG as the default
+/// generator on a native Windows AMD host. This triggers the lazy load.
+pub(crate) fn dll_ok() -> bool {
+    sdk().is_ok()
+}
+
+/// Why the XeFG libraries did not load, when they did not.
+pub(crate) fn dll_error() -> Option<String> {
+    sdk().err().map(str::to_owned)
+}
+
 pub(crate) fn hudless_wanted() -> bool {
     ready()
         && crate::dlssfg::xefg_requested()

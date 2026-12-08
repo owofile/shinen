@@ -203,6 +203,7 @@
         "menu.choice.quality": "quality",
         "menu.choice.ultra": "ultra",
         "menu.choice.ultra_performance": "ultra performance",
+        "menu.choice.xefg": "XeFG",
         "menu.choice.ultra_quality": "ultra quality",
         "menu.default.dlss_or_fsr": "DLSS where the card has it, else FSR",
         "menu.effect.env": "Fixed by {0}={1} in the environment; the file's value is not used.",

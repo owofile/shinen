@@ -17605,6 +17605,28 @@ impl Host {
             let copy = self.new_list()?;
             copy.close();
             let queue = &self.queues[crate::queues::GRAPHICS];
+            // Default straight to XeFG on a native Windows AMD host when no
+            // generator was named and the XeFG libraries loaded: the title's
+            // own FSR frame generation is then replaced by Intel XeSS's.
+            // Nothing is asked of XeFG when the libraries are missing, the
+            // host is not native Windows AMD, or a generator was named
+            // explicitly (the F10 Frame generator row, LARP_FRAME_GENERATOR).
+            if crate::dlssfg::generator_unchosen()
+                && self.is_amd()
+                && !on_wine()
+                && crate::xefg::dll_ok()
+            {
+                crate::dlssfg::ask_generator(Some(5));
+            }
+            tracing::info!(
+                unchosen = crate::dlssfg::generator_unchosen(),
+                amd = self.is_amd(),
+                wine = on_wine(),
+                xefg_dll = crate::xefg::dll_ok(),
+                dll_err = crate::xefg::dll_error().unwrap_or_default(),
+                requested = crate::dlssfg::xefg_requested(),
+                "xefg default probe"
+            );
             let requested_xefg = crate::dlssfg::xefg_requested();
             let xefg = if requested_xefg {
                 crate::xefg::Presentation::create(&factory, &self.device, queue, hwnd, &desc, self.is_amd() && !on_wine())

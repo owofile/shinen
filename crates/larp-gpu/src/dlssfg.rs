@@ -184,7 +184,7 @@ static ASKED: AtomicU32 = AtomicU32::new(0);
 static ASKED_GENERATOR: AtomicU32 = AtomicU32::new(0);
 const XEFG: u32 = 5;
 
-pub(crate) fn xefg_requested() -> bool {
+pub fn xefg_requested() -> bool {
     ASKED_GENERATOR.load(Relaxed) == XEFG
 }
 
@@ -301,6 +301,13 @@ pub fn ask_generator(which: Option<u32>) {
         },
         Relaxed,
     );
+}
+
+/// Whether no generator was named yet ([`ask_generator`] with `None`, or
+/// nothing at all): the default path. XeFG is chosen as the default on a
+/// native Windows AMD host before the swap chain is made.
+pub(crate) fn generator_unchosen() -> bool {
+    ASKED_GENERATOR.load(Relaxed) == 0
 }
 
 /// For the settings menu: how frame generation stands against what was
