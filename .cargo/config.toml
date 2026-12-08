@@ -3,3 +3,9 @@
 # layer asks for none, and on Windows their set-up loads every module's
 # symbols through DbgHelp and changes `_NT_SYMBOL_PATH`.
 TRACY_CLIENT_SYS_CXXFLAGS = "-DTRACY_NO_CALLSTACK"
+
+# 2026-12-09: build for this machine's instruction set (upstream #644; the
+# i5-12600KF supports AVX2 so x86-64-v3 is safe). Local build only - do not
+# distribute this binary to machines without AVX2.
+[build]
+rustflags = ["-C", "target-cpu=x86-64-v3"]

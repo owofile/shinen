@@ -70,7 +70,11 @@ opt-level = 2
 debug = "line-tables-only"
 # Across crates: every title call enters `larp-hle` and crosses into
 # `larp-gpu`, and without this nothing is inlined over that line.
-lto = "thin"
+# 2026-12-09: fat LTO + codegen-units=1 (upstream #644, CPU-bound perf:
+# median 32.8 -> 25 ms, per-1000-draws 3.56 -> 2.85 ms in the #1173
+# integration build). Slower to build, but the bottleneck is CPU-bound.
+lto = "fat"
+codegen-units = 1
 
 # The development build: release code generation plus the `diagnostics`
 # feature (`cargo build --profile diag -p larp --features diagnostics`),

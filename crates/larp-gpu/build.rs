@@ -19,5 +19,10 @@ fn main() {
         .file("d3d12ma/D3D12MemAlloc.cpp")
         .file("d3d12ma/shim.cpp")
         .warnings(false)
+        // 2026-12-09: compile the C++ side for this machine too (upstream
+        // #644). AVX2 is safe on the i5-12600KF; NDEBUG drops the allocator's
+        // assert checks in the hot path.
+        .flag("/arch:AVX2")
+        .define("NDEBUG", None)
         .compile("larp_d3d12ma");
 }
