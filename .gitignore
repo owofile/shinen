@@ -1,0 +1,46 @@
+# --- not part of the archive ---
+# caches and logs (rebuild / disposable)
+cache/
+logs/
+releases/
+config-snapshots/
+bin/larp-logs-*.zip
+*.err
+
+# savegames
+data/
+
+# NVIDIA proprietary runtime, not redistributed
+bin/dlss/
+
+# internal working documents, snapshots and experiment scripts (local only)
+*.md
+!README.md
+reports/
+tools/
+config-snapshot-*.txt
+game-dir.txt
+pagefile-restore.txt
+ICONS.md
+icon-switch.cmd
+icon-switch.ps1
+icon-png2ico.ps1
+async-on.cmd
+async-off.cmd
+nofg.cmd
+recprio-ab.cmd
+gta6-start.vbs
+gta6-start-async-off.vbs
+
+# upstream's launcher name and icon files kept only for the local desktop
+series-s.cmd
+series-x.cmd
+gta6.ico
+gta6-logo1.ico
+configure.cmd
+bin/configure.ps1
+
+# every exe backup is excluded by default; the rollback anchors are added
+# with git add -f (see README "Rollback anchors")
+bin/larp.exe.*
+options.ini.bak-*
