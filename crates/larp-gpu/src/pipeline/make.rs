@@ -1745,6 +1745,23 @@ fn finished() {
     }
 }
 
+/// Whether the pipelines' progress panel shows: `LARP_PIPELINE_PROGRESS=0`
+/// (or `off`, `false`, `no`) draws no count and bar across the top of the
+/// picture. The hold and the making are untouched: the title still waits at
+/// its menu while the pipelines are made, only the bar is not drawn. Unset (or
+/// `1`, `on`) shows the panel as before. Read once for the run.
+fn shows_progress() -> bool {
+    static SHOWN: OnceLock<bool> = OnceLock::new();
+    *SHOWN.get_or_init(|| {
+        const OFF: [&str; 4] = ["0", "off", "false", "no"];
+        let shown = larp_core::switch::word("LARP_PIPELINE_PROGRESS", &OFF).is_none();
+        if !shown {
+            tracing::info!("pipelines: the progress panel is hidden (LARP_PIPELINE_PROGRESS)");
+        }
+        shown
+    })
+}
+
 /// Starts the thread that shows the queue's progress across the top of
 /// the picture while pipelines are being made, a bar and "made / of" for
 /// the batch since the queue was last empty (while the title is held, and
@@ -1840,7 +1857,7 @@ fn progress() {
             } else {
                 empty_since = None;
             }
-            if (hold || of >= SHOWN_FROM) && shown != Some((made, of, loading_cache)) {
+            if shows_progress() && (hold || of >= SHOWN_FROM) && shown != Some((made, of, loading_cache)) {
                 shown = Some((made, of, loading_cache));
                 crate::overlay::show_at_top(progress_panel(made, of, loading_cache));
             }
