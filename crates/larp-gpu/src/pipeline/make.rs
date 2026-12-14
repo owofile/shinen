@@ -718,6 +718,22 @@ pub(crate) fn waiting() -> u64 {
     WAITING.load(Ordering::Relaxed)
 }
 
+/// Pipelines a waiting thread saw made (`ready`'s wait path succeeded; the
+/// hitch line's column).
+static HITCH_MADE: AtomicU64 = AtomicU64::new(0);
+
+/// What the hitch line reads about pipelines in play: (made or loaded in
+/// play, made while a thread waited, passed over unmade). All cumulative:
+/// `hitch` shows each frame's change.
+pub(crate) fn hitch_counts() -> (u64, u64, u64) {
+    let (from_blob, compiled) = super::blobs::in_play_counts();
+    (
+        from_blob.n + compiled.n,
+        HITCH_MADE.load(Ordering::Relaxed),
+        super::manifest::SKIPPED.load(Ordering::Relaxed),
+    )
+}
+
 /// The host pipeline if it is made (or is made within the frame's budget);
 /// queues it on first use.
 pub(crate) fn ready(p: &Arc<Pending>) -> Option<&HostPipeline> {
@@ -735,7 +751,13 @@ pub(crate) fn ready(p: &Arc<Pending>) -> Option<&HostPipeline> {
             fill_after(p);
         }
     }
-    if p.made.get().is_none() {
+    let waited = p.made.get().is_none();
+    // The hitch line's "draws that found their pipeline not made" pair: the
+    // draws are counted once each wait, the microseconds cover the whole of
+    // it (`LARP_HITCH_MS` set; nothing is built when it is not).
+    let _hitch = crate::hitch::on()
+        .then(|| crate::hitch::Timed::new(crate::hitch::K::PipelineWaits, crate::hitch::K::PipelineWaitUs));
+    if waited {
         start(p, REQUESTED);
         let (dropped_count, dropped_this_frame) = p.drops.snapshot(frame);
         match budgeted_wait(
@@ -772,6 +794,11 @@ pub(crate) fn ready(p: &Arc<Pending>) -> Option<&HostPipeline> {
                     }
                 }
             }
+        }
+        if p.made.get().is_some() {
+            // This waiting thread saw the pipeline made (the hitch line's
+            // "pipelines a waiting thread saw made").
+            HITCH_MADE.fetch_add(1, Ordering::Relaxed);
         }
     }
     p.made.get()?.as_ref()

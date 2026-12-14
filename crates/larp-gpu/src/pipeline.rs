@@ -986,6 +986,10 @@ pub fn stacks_at_stall(dump: fn()) {
 
 pub use make::configure_graphics_pipeline_residency;
 
+/// The hitch line's reads about pipelines made in play (re-exported from
+/// `make`, which is private).
+pub(crate) use make::{hitch_counts, waiting};
+
 /// Keeps compiled host pipelines, and the list of the pipelines the title
 /// creates, in `dir` (a folder of the cache) across runs.
 pub fn use_pipeline_cache(dir: std::path::PathBuf) {

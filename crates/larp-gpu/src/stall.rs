@@ -153,6 +153,11 @@ pub(crate) struct Noted {
     /// The profiler's zone of it (`larp_tracy`).
     #[allow(dead_code)]
     zone: larp_tracy::Zone,
+    /// The noted wait, timed into the hitch line's counters when
+    /// `LARP_HITCH_MS` is set (`None`: off, or a wait of no counted kind).
+    /// Read in its [`Drop`] only, which the compiler does not count.
+    #[allow(dead_code)]
+    us: Option<crate::hitch::TimedUs>,
 }
 
 /// The profiler's zone of `what`.
@@ -192,8 +197,9 @@ impl Drop for Noted {
 /// line, the time from [`COARSE`].
 pub(crate) fn doing(what: Doing, arg: u64) -> Noted {
     let zone = zone(what);
+    let us = crate::hitch::wait_counter(what).filter(|_| crate::hitch::on()).map(crate::hitch::TimedUs::new);
     let Some(s) = slot() else {
-        return Noted { before: None, zone };
+        return Noted { before: None, zone, us };
     };
     #[cfg(feature = "diagnostics")]
     s.counts[0].store(s.counts[0].load(Relaxed) + 1, Relaxed);
@@ -201,7 +207,7 @@ pub(crate) fn doing(what: Doing, arg: u64) -> Noted {
     s.arg.store(arg, Relaxed);
     s.since.store(coarse(), Relaxed);
     s.what.store(what as u32, Relaxed);
-    Noted { before: Some(before), zone }
+    Noted { before: Some(before), zone, us }
 }
 
 /// Diagnostics: notes made ([`doing`]) and locks taken ([`took`]) since
@@ -325,6 +331,12 @@ fn stacks(why: &str) {
     }
     tracing::warn!("stall: {why}; every thread's stack follows (said once)");
     dump();
+}
+
+/// The registered dumper ([`stacks_with`]), for other watchers (the hitch
+/// line dumps on its own schedule, not the stall's once-per-run one).
+pub(crate) fn stack_dumper() -> Option<fn()> {
+    STACKS.get().copied()
 }
 
 /// The name a thread was given (`SetThreadDescription`), if any.

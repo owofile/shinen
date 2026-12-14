@@ -1289,6 +1289,7 @@ extern "system" fn present(
         hook();
     }
     // The profiler's frame: from present to present.
+    crate::hitch::on_present_end();
     larp_tracy::frame_mark();
     S_OK
 }

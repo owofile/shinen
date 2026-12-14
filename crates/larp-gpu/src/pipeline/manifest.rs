@@ -83,6 +83,16 @@ const RUNTIME_ONLY: &[&str] = &[
     "LARP_DESCRIPTOR_STRIPES",
     "LARP_COPY_MEMO",
     "LARP_OPT_SKIP_UNTOUCHED_LISTS",
+    // The hitch line and its stack dumps only observe (`hitch`): they reach
+    // no pipeline's description. `LARP_RESIDENCY_PRIORITY` tags residency
+    // (`residency`); `LARP_FSR_VERSION` picks the FFX upscaler's version
+    // (`fsr`): both host-runtime behaviour, no translation follows.
+    "LARP_HITCH_MS",
+    "LARP_HITCH_STACKS_MS",
+    "LARP_HITCH_STACKS_MAX",
+    "LARP_HITCH_STACKS_FROM",
+    "LARP_RESIDENCY_PRIORITY",
+    "LARP_FSR_VERSION",
 ];
 /// Nor do those with these prefixes.
 const RUNTIME_ONLY_PREFIXES: [&str; 2] = ["LARP_PRELOAD_", "LARP_LOG_"];
